@@ -1,7 +1,7 @@
 # KSwitch DevKit — local docker-compose
 # ─────────────────────────────────────────────────────────────────────────
-# This compose defines the runnable free local stack. It proves KSwitch
-# governance over a developer's local
+# This compose defines the runnable free local stack. It demonstrates KSwitch
+# governance over routed local developer
 # agent fleet (scanner + ingestion + runtime ops + MCP gateway
 # enforcement + observability lite). Refined from ATCP main 2026-06-15.
 #
@@ -17,8 +17,9 @@
 #   - Memory caps on every container.
 #   - `restart: unless-stopped` on every long-running service.
 #   - extra_hosts for Linux host.docker.internal compatibility.
-#   - Floating MINOR tags pinned per §E (developers absorb patches via
-#     `make pull && make up`, snapshotted to ./image-digests.lock).
+#   - Release tags are resolved by maintainers with
+#     `make refresh-image-digests`; normal `make pull` consumes that lock and
+#     `make boot` refuses to start when the lock is missing or stale.
 #   - SPIRE identity profile activated by default — the five EP094 JWT
 #     materializers self-bootstrap once the spire-agent socket is up
 #     (§G EP094 fix per parent docker-compose.yml:699-700).
@@ -30,24 +31,25 @@
 #     `observability` profile (`make up-with-observability`).
 #
 # DevKit scope. Compose declares 26 named services across
-# four profiles; `make up` brings up 21 of them by default. Developers
-# add observability with `make up-with-observability` (+4) and mTLS
-# downstream auth on the gateway with `--profile gateway-mtls` (+1).
+# five profiles; `make up` brings up 20 of them by default. Developers
+# add local Vault with `make up-with-vault` (+1), observability with
+# `make up-with-observability` (+4), and mTLS downstream auth on the
+# gateway with `--profile gateway-mtls` (+1).
 #
-#   Default profile     (11):  postgres, keycloak, app-init, app,
+#   Default profile     (10):  postgres, keycloak, app-init, app,
 #                              runtime-ops, inventory-ingest,
-#                              scanner-sync-egress, valkey, falkordb,
-#                              opa, vault.
+#                              scanner-sync-egress, valkey, falkordb, opa.
 #   `identity` profile   (7):  spire-server, spire-agent, and the five
 #                              ep094-jwt-materializer-* services (one
 #                              per consumer service).
 #   `gateway` profile    (3):  gateway-opa, envoy, gateway-upstream.
 #   `gateway-mtls`       (1):  spiffe-helper (mTLS downstream).
+#   `secretless`         (1):  local file-backed Vault for explicit exercises.
 #   `observability`      (4):  otel-collector, prometheus, grafana,
 #                              tempo.
 #   ─────────────────────────────────────────────────────────────────
-#   `make up`                   = default + identity + gateway     = 21
-#   `make up-with-observability`= default + identity + gateway + obs = 25
+#   `make up`                   = default + identity + gateway     = 20
+#   `make up-with-observability`= default + identity + gateway + obs = 24
 
 x-logging: &default-logging
   driver: "json-file"
@@ -58,7 +60,7 @@ x-logging: &default-logging
 x-app-env: &app-env
   KSWITCH_CUSTOMER_ID: ${KSWITCH_CUSTOMER_ID:?KSWITCH_CUSTOMER_ID required — set in .env}
   KSWITCH_DEPLOYMENT_TARGET: ${KSWITCH_DEPLOYMENT_TARGET:-laptop}
-  KSWITCH_ENV: production
+  KSWITCH_ENV: ${KSWITCH_ENV:-development}
   # OIDC two-URL pattern (see CLAUDE.md "Docker + OIDC: Two URL Pattern")
   OIDC_ISSUER: http://localhost:3001/realms/kswitch
   OIDC_ISSUER_INTERNAL: http://keycloak:8080/realms/kswitch
@@ -70,13 +72,21 @@ x-app-env: &app-env
   POSTGRES_USER: postgres
   # Strong default — overridden in the developer's .env if needed.
   POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-kswitch-developer-postgres}
+  # DevKit is a local, non-evidence runtime by default. The bundle ships a
+  # sealed local Vault service for explicit exercises, but no production
+  # broker bootstrap; KSWITCH_ENV=production with Vault disabled is left for
+  # runtime startup guards to reject.
+  VAULT_ENABLED: ${VAULT_ENABLED:-false}
+  VAULT_ADDR: ${VAULT_ADDR:-http://vault:8200}
+  VAULT_AUTH_MODE: ${VAULT_AUTH_MODE:-token}
+  VAULT_FALLBACK_ALLOWED: ${VAULT_FALLBACK_ALLOWED:-false}
 
 # Shared env block for the four core workers (app-init, runtime-ops,
 # inventory-ingest, scanner-sync-egress). Each worker sets its own
 # KSWITCH_ROLE on top of this block.
 x-worker-env: &worker-env
   KSWITCH_CUSTOMER_ID: ${KSWITCH_CUSTOMER_ID:?KSWITCH_CUSTOMER_ID required — set in .env}
-  KSWITCH_ENV: production
+  KSWITCH_ENV: ${KSWITCH_ENV:-development}
   DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:-kswitch-developer-postgres}@postgres:5432/agent_register
   AUTH_DISABLED: "false"
   ENABLE_BACKGROUND_WORKERS: "false"
@@ -85,7 +95,9 @@ x-worker-env: &worker-env
   # Cloud connectors default to OFF in DevKit — opt in via .env per
   # parent docker-compose.yml:418 (INGEST_AWS_IAM_ENABLED) etc.
   VAULT_ENABLED: ${VAULT_ENABLED:-false}
-  VAULT_FALLBACK_ALLOWED: ${VAULT_FALLBACK_ALLOWED:-true}
+  VAULT_ADDR: ${VAULT_ADDR:-http://vault:8200}
+  VAULT_AUTH_MODE: ${VAULT_AUTH_MODE:-token}
+  VAULT_FALLBACK_ALLOWED: ${VAULT_FALLBACK_ALLOWED:-false}
 
 # Shared block for the five EP094 JWT materializers. DevKit
 # uses the local-id-scoped SPIFFE namespace per the existing
@@ -117,7 +129,6 @@ services:
   # ── Core database ────────────────────────────────────────────────
   postgres:
     image: postgres:18
-    container_name: kswitch-postgres
     restart: unless-stopped
     environment:
       POSTGRES_DB: agent_register
@@ -141,7 +152,6 @@ services:
   # ── Identity provider ────────────────────────────────────────────
   keycloak:
     image: quay.io/keycloak/keycloak:25.0
-    container_name: kswitch-keycloak
     restart: unless-stopped
     command: ["start-dev", "--import-realm"]
     environment:
@@ -178,7 +188,6 @@ services:
   # app-init: service_completed_successfully` gates startup behind it.
   app-init:
     image: ghcr.io/maxcope-alt/kswitch:${KSWITCH_IMAGE_TAG:-v1.39-pg}
-    container_name: kswitch-app-init
     restart: "no"
     depends_on:
       postgres:
@@ -203,7 +212,6 @@ services:
   # ── KSwitch app (the control plane) ──────────────────────────────
   app:
     image: ghcr.io/maxcope-alt/kswitch:${KSWITCH_IMAGE_TAG:-v1.39-pg}
-    container_name: kswitch-app
     restart: unless-stopped
     depends_on:
       postgres:
@@ -232,6 +240,8 @@ services:
       - ./state:/var/lib/kswitch/state:rw
       # TLS — generated by `make tls` (or customer-supplied CA-signed)
       - ./tls:/var/lib/kswitch/tls:ro
+      # Local app-managed backups created by `make backup`.
+      - ./backups:/opt/kswitch/backups:rw
     networks:
       - kswitch-net
     healthcheck:
@@ -254,7 +264,6 @@ services:
   # cleanup. Single replica; fail-closed singleton lock via Valkey.
   runtime-ops:
     image: ghcr.io/maxcope-alt/kswitch:${KSWITCH_IMAGE_TAG:-v1.39-pg}
-    container_name: kswitch-runtime-ops
     restart: unless-stopped
     depends_on:
       postgres:
@@ -296,7 +305,6 @@ services:
   # status='declared', never 'active'.
   inventory-ingest:
     image: ghcr.io/maxcope-alt/kswitch:${KSWITCH_IMAGE_TAG:-v1.39-pg}
-    container_name: kswitch-inventory-ingest
     restart: unless-stopped
     depends_on:
       postgres:
@@ -338,14 +346,14 @@ services:
 
   # ── Scanner / Sync egress worker (EP052 W1) ─────────────────────
   # Ports parent docker-compose.yml:486-541 (governance-scanner-sync-egress).
-  # The ONLY process permitted to make public-internet HTTP calls.
-  # Claims jobs from scanner_sync_jobs table via SELECT FOR UPDATE
+  # The intended in-app worker for registry sync HTTP calls. DevKit does
+  # not enforce host/network egress containment; cloud installs require
+  # perimeter controls. Claims jobs from scanner_sync_jobs table via SELECT FOR UPDATE
   # SKIP LOCKED. Allowlist-enforced HTTP client (AllowlistedHTTP) is
   # the app-layer backstop; perimeter is the AWS Network Firewall SNI
   # allowlist in cloud installs.
   scanner-sync-egress:
     image: ghcr.io/maxcope-alt/kswitch:${KSWITCH_IMAGE_TAG:-v1.39-pg}
-    container_name: kswitch-scanner-sync-egress
     restart: unless-stopped
     depends_on:
       postgres:
@@ -380,7 +388,6 @@ services:
   # ── Cache + secondary stores ─────────────────────────────────────
   valkey:
     image: valkey/valkey:8
-    container_name: kswitch-valkey
     restart: unless-stopped
     networks:
       - kswitch-net
@@ -396,8 +403,7 @@ services:
     logging: *default-logging
 
   falkordb:
-    image: falkordb/falkordb:4
-    container_name: kswitch-falkordb
+    image: falkordb/falkordb:v4.4.1
     restart: unless-stopped
     networks:
       - kswitch-net
@@ -410,7 +416,6 @@ services:
   # ── OPA — policy decision point ──────────────────────────────────
   opa:
     image: openpolicyagent/opa:0.69-rootless
-    container_name: kswitch-opa
     restart: unless-stopped
     command:
       - "run"
@@ -432,7 +437,7 @@ services:
   # ── Vault — file-backed sealed mode (no dev-mode) ────────────────
   vault:
     image: hashicorp/vault:1.16
-    container_name: kswitch-vault
+    profiles: ["secretless"]
     restart: unless-stopped
     cap_add:
       - IPC_LOCK
@@ -457,8 +462,7 @@ services:
 
   # ── SPIRE — identity profile (per §G, on by default in the bundle) ──
   spire-server:
-    image: ghcr.io/spiffe/spire-server:1.10
-    container_name: kswitch-spire-server
+    image: ghcr.io/spiffe/spire-server:1.11.0@sha256:0d50f1cedbff9209257c62d0f1b06f265da3b455ce4182dc3cfb5c5635dae48a
     profiles: ["identity"]
     restart: unless-stopped
     command: ["-config", "/etc/spire/server/server.conf"]
@@ -484,7 +488,6 @@ services:
     # socket on /var/run/spire so the JWT materializers can attest
     # without a host-side bootstrap.
     image: ghcr.io/maxcope-alt/kswitch-spire-agent-wrapper:1.10
-    container_name: kswitch-spire-agent
     profiles: ["identity"]
     restart: unless-stopped
     depends_on:
@@ -516,8 +519,9 @@ services:
   # (ep094-jwt-materializer-{app-init,app,runtime-ops,inventory-ingest,
   # scanner-sync-egress}). DevKit deliberately keeps the per-service
   # materializer pattern (rather than the single-instance simplification
-  # Wave 2 used) so developers see the same identity-isolation model
-  # they'd run in production.
+  # Wave 2 used) so developers see the same identity-isolation model used by
+  # commercial deployments without making this local bundle production
+  # evidence.
   #
   # `EP094_SPIFFE_ID` here uses the local-id-scoped namespace
   # (spiffe://kswitch.ai/kswitch/<local-id>/<role>) per the
@@ -527,7 +531,6 @@ services:
 
   ep094-jwt-materializer-app-init:
     <<: *ep094-materializer
-    container_name: kswitch-ep094-jwt-materializer-app-init
     environment:
       SPIFFE_ENDPOINT_SOCKET: unix:///var/run/spire/agent.sock
       EP094_SPIFFE_ID: spiffe://kswitch.ai/kswitch/${KSWITCH_CUSTOMER_ID:?KSWITCH_CUSTOMER_ID required}/app-init
@@ -541,7 +544,6 @@ services:
     # `-app` (2026-05-15) to match the parent naming convention so the
     # five materializers form a uniform set.
     <<: *ep094-materializer
-    container_name: kswitch-ep094-jwt-materializer-app
     environment:
       SPIFFE_ENDPOINT_SOCKET: unix:///var/run/spire/agent.sock
       EP094_SPIFFE_ID: spiffe://kswitch.ai/kswitch/${KSWITCH_CUSTOMER_ID:?KSWITCH_CUSTOMER_ID required}/app
@@ -551,7 +553,6 @@ services:
 
   ep094-jwt-materializer-runtime-ops:
     <<: *ep094-materializer
-    container_name: kswitch-ep094-jwt-materializer-runtime-ops
     environment:
       SPIFFE_ENDPOINT_SOCKET: unix:///var/run/spire/agent.sock
       EP094_SPIFFE_ID: spiffe://kswitch.ai/kswitch/${KSWITCH_CUSTOMER_ID:?KSWITCH_CUSTOMER_ID required}/runtime-ops
@@ -561,7 +562,6 @@ services:
 
   ep094-jwt-materializer-inventory-ingest:
     <<: *ep094-materializer
-    container_name: kswitch-ep094-jwt-materializer-inventory-ingest
     environment:
       SPIFFE_ENDPOINT_SOCKET: unix:///var/run/spire/agent.sock
       EP094_SPIFFE_ID: spiffe://kswitch.ai/kswitch/${KSWITCH_CUSTOMER_ID:?KSWITCH_CUSTOMER_ID required}/inventory-ingest
@@ -571,7 +571,6 @@ services:
 
   ep094-jwt-materializer-scanner-sync-egress:
     <<: *ep094-materializer
-    container_name: kswitch-ep094-jwt-materializer-scanner-sync-egress
     environment:
       SPIFFE_ENDPOINT_SOCKET: unix:///var/run/spire/agent.sock
       EP094_SPIFFE_ID: spiffe://kswitch.ai/kswitch/${KSWITCH_CUSTOMER_ID:?KSWITCH_CUSTOMER_ID required}/scanner-sync-egress
@@ -592,7 +591,6 @@ services:
     # Token validation policy engine (gRPC ext_authz plugin).
     # Parent gateway/docker/docker-compose.yml:42-72.
     image: openpolicyagent/opa:1.15.1-envoy-static
-    container_name: kswitch-gateway-opa
     profiles: ["gateway"]
     restart: unless-stopped
     command:
@@ -627,7 +625,6 @@ services:
     # docker-compose.yml:23-39. Only runs with --profile mtls; default
     # bundle install runs the gateway with simple JWT auth (no mTLS).
     image: ghcr.io/spiffe/spiffe-helper:0.8.0
-    container_name: kswitch-gateway-spiffe-helper
     profiles: ["gateway-mtls"]
     restart: unless-stopped
     depends_on:
@@ -651,8 +648,7 @@ services:
     # docker/docker-compose.yml:75-111. Listens on
     # KSWITCH_MCP_GATEWAY_PORT (default 10000) — developers route their
     # agent / MCP client traffic through this address.
-    image: envoyproxy/envoy:v1.29-latest
-    container_name: kswitch-gateway-envoy
+    image: envoyproxy/envoy:v1.29.1
     profiles: ["gateway"]
     restart: unless-stopped
     command:
@@ -690,21 +686,17 @@ services:
     logging: *default-logging
 
   gateway-upstream:
-    # Echo container — kept as the simplest functional target for the
-    # gateway. Commercial deployments replace this with
-    # their real MCP / agent upstream by editing
-    # gateway/envoy/envoy.yaml or pointing the gateway at the
-    # upstream's URL directly.
+    # Tiny HTTP target kept as the simplest functional target for the
+    # gateway. Commercial deployments replace this with their real MCP /
+    # agent upstream by editing gateway/envoy/envoy.yaml or pointing the
+    # gateway at the upstream's URL directly.
     # Parent gateway/docker/docker-compose.yml:114-134.
-    image: mendhak/http-https-echo:latest
-    container_name: kswitch-gateway-upstream
+    image: python:3.12-alpine
     profiles: ["gateway"]
     restart: unless-stopped
-    environment:
-      HTTP_PORT: "8080"
-      HTTPS_PORT: "8443"
+    command: ["python", "-m", "http.server", "8080", "--bind", "0.0.0.0"]
     healthcheck:
-      test: ["CMD", "wget", "-q", "--spider", "http://localhost:8080/health"]
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:8080/"]
       interval: 5s
       timeout: 3s
       retries: 5
@@ -738,12 +730,11 @@ services:
 
   otel-collector:
     image: otel/opentelemetry-collector-contrib:0.99.0
-    container_name: kswitch-otel-collector
     profiles: ["observability"]
     restart: unless-stopped
     command: ["--config=/etc/otel/config.yaml"]
     environment:
-      KSWITCH_ENV: production
+      KSWITCH_ENV: ${KSWITCH_ENV:-development}
       KSWITCH_VERSION: ${KSWITCH_IMAGE_TAG:-v1.39-pg}
     volumes:
       - ./seed/otel/collector.yaml:/etc/otel/config.yaml:ro
@@ -760,7 +751,6 @@ services:
 
   prometheus:
     image: prom/prometheus:v2.51.0
-    container_name: kswitch-prometheus
     profiles: ["observability"]
     restart: unless-stopped
     command:
@@ -783,7 +773,6 @@ services:
 
   grafana:
     image: grafana/grafana:10.4.1
-    container_name: kswitch-grafana
     profiles: ["observability"]
     restart: unless-stopped
     environment:
@@ -810,7 +799,6 @@ services:
 
   tempo:
     image: grafana/tempo:2.4.1
-    container_name: kswitch-tempo
     profiles: ["observability"]
     restart: unless-stopped
     command: ["-config.file=/etc/tempo/tempo.yaml"]

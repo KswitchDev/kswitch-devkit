@@ -11,7 +11,7 @@ customer-facing, internal business, managed-service, hosted, resale, or
 revenue-generating use are outside DevKit and require a scoped KSwitch POC
 engagement or separate written agreement before use.
 
-It should be meaningful enough to prove the product:
+It should be meaningful enough to exercise key product flows locally:
 
 - Register an agent or MCP server.
 - Route a governed MCP call through the local gateway.
@@ -55,14 +55,21 @@ make up
 - A simple gateway upstream for end-to-end examples.
 - Seed data, starter policies, and SDK walkthrough examples.
 
-Observability can be optional. Vault should be optional unless the example is
-explicitly demonstrating secretless integration.
+Observability is optional. Vault is behind the explicit `secretless` profile
+(`make up-with-vault`) and remains disabled in normal DevKit runs unless an
+example is explicitly demonstrating secretless integration. Vault fallback is
+fail-closed by default.
 
 The gateway and the MCP package are different surfaces. The gateway is an
 Envoy/OPA network proxy. The MCP package installs stdio commands for local tools
 such as Claude Code, Cursor, Windsurf, OpenCode, OpenClaw, and Cline. The
 bundled gateway upstream remains an echo container by default; point Envoy at a
 real upstream MCP service when testing network-path enforcement.
+
+DevKit evidence is local developer evidence. The gateway and proxy demonstrate
+controls for traffic routed through them; they are not host-level egress
+containment and they do not prevent direct MCP bypass without managed runtime
+controls.
 
 ## Entitlement Model
 

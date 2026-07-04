@@ -2,15 +2,18 @@
 
 **Version:** v2 | **Applies to:** Python SDK, TypeScript SDK, Go SDK
 
-This document defines the supported SDK invocation model for production code:
-which paths run the full governance pipeline, which paths are test/migration
-exceptions, and how KSwitch repository CI reviews unsafe SDK-internal usage.
+This document defines the supported SDK invocation model for production-intended
+customer code: which paths run the full governance pipeline, which paths are
+test/migration exceptions, and how KSwitch repository CI reviews unsafe
+SDK-internal usage. It is SDK hardening guidance, not a DevKit production
+deployment licence or production attestation.
 
 ---
 
 ## Governed Invocation Model
 
-The governed invocation path is the only supported production path across all three SDKs.
+The governed invocation path is the only supported SDK path for
+production-intended integrations across all three SDKs.
 
 ```
 developer
@@ -23,7 +26,7 @@ developer
   → audit emit
 ```
 
-This pipeline is the supported production path. Bypassing it means:
+This pipeline is the supported production-intended SDK path. Bypassing it means:
 - No enforcement (allow/deny) — tool runs regardless of policy
 - No output filtering — PII/PHI/MNPI returned unmasked
 - No obligation blocking — credential risk / anomaly obligations not enforced
@@ -211,9 +214,9 @@ export KSWITCH_ENV=development  # or unset
 
 ---
 
-## Production Profile Checklist
+## Production-Intended SDK Checklist
 
-Before production deployment, verify:
+Before a commercial/POC deployment uses these SDKs, verify:
 
 - [ ] `KSWITCH_ENV=production` is set — enables hard-fail on unsigned bundles
 - [ ] `KSWITCH_AUDIT_FORWARDING_ENABLED=true` — enables central audit forwarding

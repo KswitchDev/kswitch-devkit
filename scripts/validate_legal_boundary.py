@@ -196,6 +196,10 @@ def assert_devkit_runtime_posture() -> None:
     makefile = read("devkit/Makefile")
     image_lock = read("devkit/image-digests.lock")
     mcp_readme = read("mcp-server/README.md")
+    workflow_text = "\n".join(
+        path.read_text(encoding="utf-8")
+        for path in sorted((ROOT / ".github" / "workflows").glob("*.yml"))
+    )
 
     forbidden_compose = [
         "KSWITCH_ENV: production",
@@ -211,6 +215,15 @@ def assert_devkit_runtime_posture() -> None:
     for needle in forbidden_compose:
         if needle in compose:
             fail(f"devkit/docker-compose.yml contains forbidden DevKit posture text: {needle}")
+
+    forbidden_workflows = [
+        "KSWITCH_PRODUCT_REPO_TOKEN",
+        "maxcope-alt/ATCP",
+        "product_repository:",
+    ]
+    for needle in forbidden_workflows:
+        if needle in workflow_text:
+            fail(f".github/workflows contains forbidden backward product access: {needle}")
 
     required_compose = [
         "KSWITCH_ENV: ${KSWITCH_ENV:-development}",

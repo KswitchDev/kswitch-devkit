@@ -13,8 +13,10 @@
 # this lock can be complete:
 #   ghcr.io/kswitchdev/kswitch:v1.39-pg
 #   ghcr.io/kswitchdev/kswitch-spire-agent-wrapper:1.11.0
-# Generate the missing rows from the publish workflow summary or by running
-# `make refresh-image-digests` after both images are readable.
+# Generate the missing rows from the trusted product-side publish workflow
+# summary or by running `make refresh-image-digests` after both images are
+# readable. Do not give this DevKit repo credentials that can read private
+# product source.
 
 envoyproxy/envoy:v1.29.1  envoyproxy/envoy:v1.29.1@sha256:ab79db2e0452b54c88a103a61cf1cef577f56a59d0cc89918b2e319635b82323
 falkordb/falkordb:v4.4.1  falkordb/falkordb:v4.4.1@sha256:dda1a17e95d11db405cd588db4d09e4b4bf834bf38c0ce2f223cecc65f8f8119

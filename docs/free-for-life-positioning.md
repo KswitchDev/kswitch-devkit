@@ -20,13 +20,17 @@ templates, or regulated-workload enforcement in the free repo. Avoid calling it
 open source; the DevKit runtime/devkit is source-available under
 non-commercial terms.
 
+When describing the gateway or MCP proxy, scope claims to routed/proxied calls.
+The local DevKit does not provide host-level egress containment, managed device
+assurance, or production attestation evidence.
+
 ## What Is Free
 
 - Language SDKs under Apache-2.0.
 - Local control-plane container image.
 - Local Keycloak realm for PKCE.
 - Local SPIRE for workload identity.
-- Local MCP gateway with Envoy and OPA.
+- Local MCP gateway with Envoy and OPA for routed-path examples.
 - Local KSwitch MCP commands for developer tools.
 - Governing proxy for wrapping existing upstream MCP servers.
 - Starter policies and examples.

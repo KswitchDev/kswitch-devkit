@@ -16,6 +16,11 @@ archive, package, image, or website update.
 - [ ] SDK package metadata points to Apache-2.0 where intended
 - [ ] DevKit runtime/devkit surfaces point to the DevKit
       Licence
+- [ ] DevKit runtime images published under `ghcr.io/kswitchdev/*` by the
+      trusted product release lane; DevKit must not hold private product
+      source-read credentials
+- [ ] `devkit/image-digests.lock` refreshed from the published image digests
+      and `make -C devkit pull` / `make -C devkit verify-digests` pass
 - [ ] `scripts/validate_legal_boundary.py` passes
 - [ ] Website copy says source-available, non-commercial, not open source, and
       commercial evaluation/use moves into a scoped KSwitch POC engagement

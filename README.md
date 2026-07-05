@@ -25,7 +25,8 @@ With this repo you can:
 - Connect Claude Code, Cursor, Windsurf, Cline, OpenCode, or OpenClaw through
   `kswitch-mcp` or wrap existing upstream MCP servers with `kswitch-proxy`.
 - Try SPIFFE/WIMSE workload identity locally with optional SPIRE services.
-- Learn the production auth posture before wiring an enterprise deployment.
+- Learn production-shaped auth concepts locally before wiring an enterprise
+  deployment.
 
 The DevKit path is source-available for permitted local,
 non-commercial development, education, demos, SDK integration, and bounded
@@ -34,7 +35,7 @@ version, but it is not open source and it is not licensed for commercial,
 production, customer-facing, internal business, managed-service, hosted, resale,
 or revenue-generating use.
 
-Current DevKit runtime image tag: `v1.39-pg`.
+Current DevKit runtime image: `ghcr.io/kswitchdev/kswitch:v1.39-pg`.
 
 ## Quick Start
 
@@ -151,6 +152,11 @@ What is not included:
 - Commercial support, SLA, cloud deployment packages, HA, SIEM, fleet
   operations, desktop hard-containment, or enterprise enforcement add-ons.
 - Rights to bypass, disable, or remove DevKit caps.
+
+DevKit evidence is local developer evidence, not production attestation. The
+local gateway and MCP proxy demonstrate controls for traffic routed through
+them; they do not provide host-level egress containment or prevent direct MCP
+client bypass without managed runtime controls.
 
 DevKit is not open source. Commercial evaluation and commercial, production,
 customer-facing, internal business, managed-service, hosted, resale, or

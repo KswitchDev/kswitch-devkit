@@ -320,7 +320,7 @@ The MCP server acts as a thin, stateless bridge between your AI coding tool and 
 
 ## KSwitch Governing Proxy (kswitch-proxy)
 
-KSwitch supports two integration models. **Model A** (above) installs `kswitch-mcp` as an additional MCP server alongside your existing ones. AI tools gain 26 governance tools they can call explicitly, such as registering agents, evaluating policies, and triggering kill switches. **Model B** (`kswitch-proxy`) replaces direct MCP connections with a governing gateway: `kswitch-proxy` sits _in front of_ all your other MCP servers (postgres-mcp, filesystem-mcp, etc.), enforcement-checks every tool call against the KSwitch control plane before forwarding it, and optionally inspects each response for injection or policy violations. Model B requires no changes to how you call upstream tools. It is transparent to the AI tool.
+KSwitch supports two integration models. **Model A** (above) installs `kswitch-mcp` as an additional MCP server alongside your existing ones. AI tools gain 26 governance tools they can call explicitly, such as registering agents, evaluating policies, and triggering kill switches. **Model B** (`kswitch-proxy`) routes selected upstream MCP servers through a governing proxy: `kswitch-proxy` sits _in front of_ configured upstreams (postgres-mcp, filesystem-mcp, etc.), enforcement-checks proxied tool calls against the KSwitch control plane before forwarding them, and optionally inspects each response for injection or policy violations. Direct MCP registrations, native tool access, and client-side bypass require managed runtime controls outside this local proxy.
 
 ### Install
 
@@ -343,7 +343,7 @@ export KSWITCH_PROXY_UPSTREAMS='[
 kswitch-proxy
 ```
 
-The proxy connects to each upstream on startup, discovers their tools, registers them in KSwitch, and re-exposes them under `{upstream_id}__{tool_name}` (or plain `{tool_name}` when there is only one upstream). Every call is enforcement-checked; blocked calls return a `[KSwitch] Blocked by governance policy: <reason>` message instead of the upstream result.
+The proxy connects to each configured upstream on startup, discovers their tools, registers them in KSwitch, and re-exposes them under `{upstream_id}__{tool_name}` (or plain `{tool_name}` when there is only one upstream). Every proxied call is enforcement-checked; blocked calls return a `[KSwitch] Blocked by governance policy: <reason>` message instead of the upstream result.
 
 ### Configuration for Claude Code
 
@@ -406,7 +406,7 @@ Each upstream config object supports:
 
 ### 7-step enforcement pipeline
 
-Every tool call passes through seven steps before reaching (or being blocked from) the upstream MCP server:
+Every proxied tool call passes through seven steps before reaching (or being blocked from) the upstream MCP server:
 
 ```
 Tool call received
@@ -457,7 +457,10 @@ All 20 patterns in `kswitch_mcp/data/pij-signatures.json` are applied at Steps 2
 
 The catalogue is in `kswitch_mcp/data/pij-signatures.json` (byte-identical to the canonical source in `schema/pij-signatures.json`). Drift between the two files is detected by `make check-pij-drift` in CI.
 
-### Containment guarantee
+### Proxy-Layer Controls And Residual Risk
+
+These controls apply only to calls routed through `kswitch-proxy`. They are not
+host-level egress containment or desktop managed-mode enforcement.
 
 | Threat | Layer | Offline? |
 |--------|-------|----------|
@@ -495,7 +498,7 @@ Avoid `KSWITCH_VERIFY_SSL=false` outside disposable local development.
 
 ### Local audit log
 
-Every enforcement decision is written append-only to `~/.kswitch/local-audit.jsonl` (10 MB rotation, thread-safe). Events are synced to the control plane via `POST /api/v1/audit/local-sync`.
+Every proxied enforcement decision is written to a local JSONL audit log at `~/.kswitch/local-audit.jsonl` (10 MB rotation, thread-safe). Treat it as developer diagnostics until events are synced to a managed audit sink through `POST /api/v1/audit/local-sync`.
 
 ```bash
 kswitch audit local    # list unsynced entries

@@ -149,7 +149,7 @@ pull: ## Pull the digest-locked images listed in image-digests.lock
 	  case "$$locked" in *@sha256:*) ;; *) echo "FATAL: invalid digest lock for $$ref: $$locked"; exit 1 ;; esac; \
 	  echo "[pull] $$ref <= $$locked"; \
 	  docker pull "$$locked" >/dev/null; \
-	  docker tag "$$locked" "$$ref"; \
+	  case "$$ref" in *@sha256:*) ;; *) docker tag "$$locked" "$$ref";; esac; \
 	done
 	@echo "[pull] digest-locked images are present locally"
 

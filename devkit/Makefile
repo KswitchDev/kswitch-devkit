@@ -186,9 +186,11 @@ verify-digests: ## Refuse boot unless image-digests.lock covers every image
 	  locked=$$(awk -v r="$$ref" '$$1 == r {print $$2}' $(DIGESTS_LOCK)); \
 	  if [ -z "$$locked" ]; then echo "FATAL: missing digest lock for $$ref"; exit 1; fi; \
 	  case "$$locked" in *@sha256:*) ;; *) echo "FATAL: invalid digest lock for $$ref: $$locked"; exit 1 ;; esac; \
-	  docker image inspect "$$ref" --format '{{range .RepoDigests}}{{println .}}{{end}}' | grep -Fx "$$locked" >/dev/null || { \
+	  locked_id=$$(docker image inspect "$$locked" --format '{{.Id}}' 2>/dev/null || echo ""); \
+	  ref_id=$$(docker image inspect "$$ref" --format '{{.Id}}' 2>/dev/null || echo ""); \
+	  if [ -z "$$locked_id" ] || [ -z "$$ref_id" ] || [ "$$locked_id" != "$$ref_id" ]; then \
 	    echo "FATAL: local image $$ref does not match locked digest $$locked"; exit 1; \
-	  }; \
+	  fi; \
 	done
 	@echo "[verify-digests] runtime images match $(DIGESTS_LOCK)"
 

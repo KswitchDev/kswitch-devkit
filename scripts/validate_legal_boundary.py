@@ -196,10 +196,14 @@ def assert_devkit_runtime_posture() -> None:
     makefile = read("devkit/Makefile")
     image_lock = read("devkit/image-digests.lock")
     mcp_readme = read("mcp-server/README.md")
-    workflow_text = "\n".join(
-        path.read_text(encoding="utf-8")
-        for path in sorted((ROOT / ".github" / "workflows").glob("*.yml"))
+    workflow_paths = sorted((ROOT / ".github" / "workflows").glob("*.yml")) + sorted(
+        (ROOT / ".github" / "workflows").glob("*.yaml")
     )
+    workflow_texts = {
+        path.relative_to(ROOT).as_posix(): path.read_text(encoding="utf-8")
+        for path in workflow_paths
+    }
+    workflow_text = "\n".join(workflow_texts.values())
 
     forbidden_compose = [
         "KSWITCH_ENV: production",
@@ -219,11 +223,24 @@ def assert_devkit_runtime_posture() -> None:
     forbidden_workflows = [
         "KSWITCH_PRODUCT_REPO_TOKEN",
         "maxcope-alt/ATCP",
+        "github.com/maxcope-alt/ATCP",
         "product_repository:",
+        "pull_request_target:",
     ]
     for needle in forbidden_workflows:
         if needle in workflow_text:
             fail(f".github/workflows contains forbidden backward product access: {needle}")
+    for path, text in workflow_texts.items():
+        if "packages: read" in text and "pull_request:" in text:
+            if "if: github.event_name != 'pull_request'" not in text:
+                fail(
+                    f"{path} grants packages: read without excluding pull_request image access"
+                )
+        if "docker/login-action" in text and "pull_request:" in text:
+            if "if: github.event_name != 'pull_request'" not in text:
+                fail(
+                    f"{path} logs into a registry without excluding pull_request execution"
+                )
 
     required_compose = [
         "KSWITCH_ENV: ${KSWITCH_ENV:-development}",

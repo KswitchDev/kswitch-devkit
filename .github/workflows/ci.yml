@@ -5,10 +5,10 @@ on:
   push:
     branches:
       - main
+  workflow_dispatch:
 
 permissions:
   contents: read
-  packages: read
 
 jobs:
   legal-boundary:
@@ -23,7 +23,11 @@ jobs:
 
   image-lock:
     name: Image lock
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
     env:
       COMPOSE_PROJECT_NAME: kswitch-devkit-ci
       KSWITCH_ACCEPT_DEVKIT_LICENSE: "1"

@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: read
+  packages: read
 
 jobs:
   legal-boundary:
@@ -19,6 +20,25 @@ jobs:
         with:
           python-version: "3.12"
       - run: python3 scripts/validate_legal_boundary.py
+
+  image-lock:
+    name: Image lock
+    runs-on: ubuntu-latest
+    env:
+      COMPOSE_PROJECT_NAME: kswitch-devkit-ci
+      KSWITCH_ACCEPT_DEVKIT_LICENSE: "1"
+      KSWITCH_CUSTOMER_ID: devkit-ci
+      KEYCLOAK_ADMIN_PASSWORD: not-placeholder
+    steps:
+      - uses: actions/checkout@v4
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - run: make -C devkit pull
+      - run: make -C devkit verify-digests
 
   python:
     name: Python

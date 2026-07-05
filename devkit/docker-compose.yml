@@ -104,7 +104,7 @@ x-worker-env: &worker-env
 # materializer-app pattern (see kswitch-ep094-jwt-materializer below);
 # the parent compose uses the unscoped `local` namespace.
 x-ep094-materializer: &ep094-materializer
-  image: ghcr.io/maxcope-alt/kswitch:${KSWITCH_IMAGE_TAG:-v1.39-pg}
+  image: ghcr.io/kswitchdev/kswitch:${KSWITCH_IMAGE_TAG:-v1.39-pg}
   profiles: ["identity"]
   restart: unless-stopped
   user: "0:0"
@@ -187,7 +187,7 @@ services:
   # that exits 0 once bootstrap completes; the app `depends_on:
   # app-init: service_completed_successfully` gates startup behind it.
   app-init:
-    image: ghcr.io/maxcope-alt/kswitch:${KSWITCH_IMAGE_TAG:-v1.39-pg}
+    image: ghcr.io/kswitchdev/kswitch:${KSWITCH_IMAGE_TAG:-v1.39-pg}
     restart: "no"
     depends_on:
       postgres:
@@ -211,7 +211,7 @@ services:
 
   # ── KSwitch app (the control plane) ──────────────────────────────
   app:
-    image: ghcr.io/maxcope-alt/kswitch:${KSWITCH_IMAGE_TAG:-v1.39-pg}
+    image: ghcr.io/kswitchdev/kswitch:${KSWITCH_IMAGE_TAG:-v1.39-pg}
     restart: unless-stopped
     depends_on:
       postgres:
@@ -263,7 +263,7 @@ services:
   # Runs the platform agent, identity rotation scheduler, daily
   # cleanup. Single replica; fail-closed singleton lock via Valkey.
   runtime-ops:
-    image: ghcr.io/maxcope-alt/kswitch:${KSWITCH_IMAGE_TAG:-v1.39-pg}
+    image: ghcr.io/kswitchdev/kswitch:${KSWITCH_IMAGE_TAG:-v1.39-pg}
     restart: unless-stopped
     depends_on:
       postgres:
@@ -304,7 +304,7 @@ services:
   # INGEST_KUBERNETES_SA_ENABLED=true, etc.). Discovered NHIs land as
   # status='declared', never 'active'.
   inventory-ingest:
-    image: ghcr.io/maxcope-alt/kswitch:${KSWITCH_IMAGE_TAG:-v1.39-pg}
+    image: ghcr.io/kswitchdev/kswitch:${KSWITCH_IMAGE_TAG:-v1.39-pg}
     restart: unless-stopped
     depends_on:
       postgres:
@@ -353,7 +353,7 @@ services:
   # the app-layer backstop; perimeter is the AWS Network Firewall SNI
   # allowlist in cloud installs.
   scanner-sync-egress:
-    image: ghcr.io/maxcope-alt/kswitch:${KSWITCH_IMAGE_TAG:-v1.39-pg}
+    image: ghcr.io/kswitchdev/kswitch:${KSWITCH_IMAGE_TAG:-v1.39-pg}
     restart: unless-stopped
     depends_on:
       postgres:
@@ -415,7 +415,7 @@ services:
 
   # ── OPA — policy decision point ──────────────────────────────────
   opa:
-    image: openpolicyagent/opa:0.69-rootless
+    image: openpolicyagent/opa:0.69.0-debug
     restart: unless-stopped
     command:
       - "run"
@@ -487,7 +487,7 @@ services:
     # Per §G EP094 fix — the wrapper image ships the spire-agent
     # socket on /var/run/spire so the JWT materializers can attest
     # without a host-side bootstrap.
-    image: ghcr.io/maxcope-alt/kswitch-spire-agent-wrapper:1.10
+    image: ghcr.io/kswitchdev/kswitch-spire-agent-wrapper:1.11.0
     profiles: ["identity"]
     restart: unless-stopped
     depends_on:

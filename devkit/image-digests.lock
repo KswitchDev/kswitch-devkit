@@ -8,3 +8,26 @@
 #   image_ref  image_ref@sha256:<64 hex chars>
 #
 # Safe to version-control. Contains no secrets.
+#
+# Release blocker: these KswitchDev runtime images must be published before
+# this lock can be complete:
+#   ghcr.io/kswitchdev/kswitch:v1.39-pg
+#   ghcr.io/kswitchdev/kswitch-spire-agent-wrapper:1.11.0
+# Generate the missing rows from the publish workflow summary or by running
+# `make refresh-image-digests` after both images are readable.
+
+envoyproxy/envoy:v1.29.1  envoyproxy/envoy:v1.29.1@sha256:ab79db2e0452b54c88a103a61cf1cef577f56a59d0cc89918b2e319635b82323
+falkordb/falkordb:v4.4.1  falkordb/falkordb:v4.4.1@sha256:dda1a17e95d11db405cd588db4d09e4b4bf834bf38c0ce2f223cecc65f8f8119
+ghcr.io/spiffe/spiffe-helper:0.8.0  ghcr.io/spiffe/spiffe-helper:0.8.0@sha256:4d9863034d8f95d5b6592095b57a38828e54b4e92f66d744a6ed353f6fc0bf7f
+ghcr.io/spiffe/spire-server:1.11.0@sha256:0d50f1cedbff9209257c62d0f1b06f265da3b455ce4182dc3cfb5c5635dae48a  ghcr.io/spiffe/spire-server:1.11.0@sha256:0d50f1cedbff9209257c62d0f1b06f265da3b455ce4182dc3cfb5c5635dae48a
+grafana/grafana:10.4.1  grafana/grafana:10.4.1@sha256:753bbb971071480d6630d3aa0d55345188c02f39456664f67c1ea443593638d0
+grafana/tempo:2.4.1  grafana/tempo:2.4.1@sha256:5b9c08f6d8fb43b3b72dfd1252ba4f198b11a245257bf76ee2ca13e243bac565
+hashicorp/vault:1.16  hashicorp/vault:1.16@sha256:c5e04689611cb864b8b6247a6a845e0bdc059998f39b5c8a659562287379525c
+openpolicyagent/opa:0.69.0-debug  openpolicyagent/opa:0.69.0-debug@sha256:268fd9a951a0228cc47ac98780151c1d827b5ea07c61b4c1c3c3a8df5d68af48
+openpolicyagent/opa:1.15.1-envoy-static  openpolicyagent/opa:1.15.1-envoy-static@sha256:eecdd28ba6997cd7c382ce4796f2a56933e183098848c973a728e65d7deb43d1
+otel/opentelemetry-collector-contrib:0.99.0  otel/opentelemetry-collector-contrib:0.99.0@sha256:42d938c88a19388fc6a37dca64a3643874aba92b88df8ca985eeda3421c8cc80
+postgres:18  postgres:18@sha256:4aabea78cf39b90e834caf3af7d602a18565f6fe2508705c8d01aa63245c2e20
+prom/prometheus:v2.51.0  prom/prometheus:v2.51.0@sha256:5ccad477d0057e62a7cd1981ffcc43785ac10c5a35522dc207466ff7e7ec845f
+python:3.12-alpine  python:3.12-alpine@sha256:6d43704baacd1bfbe7c295d7f13079d5d8104ed33568873133f8fc69980419df
+quay.io/keycloak/keycloak:25.0  quay.io/keycloak/keycloak:25.0@sha256:82c5b7a110456dbd42b86ea572e728878549954cc8bd03cd65410d75328095d2
+valkey/valkey:8  valkey/valkey:8@sha256:2e5a314659c893edee4530d6844aae75e533648187bbbe13c09b7bbb20711240

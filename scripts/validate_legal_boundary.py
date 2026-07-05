@@ -200,8 +200,10 @@ def assert_devkit_runtime_posture() -> None:
     forbidden_compose = [
         "KSWITCH_ENV: production",
         "VAULT_FALLBACK_ALLOWED: ${VAULT_FALLBACK_ALLOWED:-true}",
+        "ghcr.io/maxcope-alt/",
         "envoyproxy/envoy:v1.29-latest",
         "mendhak/http-https-echo:latest",
+        "openpolicyagent/opa:0.69-rootless",
         "The ONLY process permitted",
         "It proves KSwitch",
         "container_name:",
@@ -213,6 +215,8 @@ def assert_devkit_runtime_posture() -> None:
     required_compose = [
         "KSWITCH_ENV: ${KSWITCH_ENV:-development}",
         "VAULT_FALLBACK_ALLOWED: ${VAULT_FALLBACK_ALLOWED:-false}",
+        "ghcr.io/kswitchdev/kswitch:${KSWITCH_IMAGE_TAG:-v1.39-pg}",
+        "ghcr.io/kswitchdev/kswitch-spire-agent-wrapper:1.11.0",
         'profiles: ["secretless"]',
     ]
     for needle in required_compose:
@@ -259,7 +263,7 @@ def assert_devkit_runtime_posture() -> None:
         if len(parts) != 2:
             fail(f"devkit/image-digests.lock has invalid row: {line}")
         ref, locked = parts
-        if "@sha256:" not in locked:
+        if not re.fullmatch(r".+@sha256:[0-9a-f]{64}", locked):
             fail(f"devkit/image-digests.lock row for {ref} is not digest-pinned")
         locked_refs.add(ref)
         digest_rows.append((ref, locked))

@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 from typing import Any
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from mcp.server.fastmcp import FastMCP
 
@@ -84,7 +85,24 @@ def _bounded_confidence(value: float) -> float:
     return max(0.0, min(parsed, 1.0))
 
 
+def _timezone_error(timezone: str) -> str:
+    try:
+        ZoneInfo(timezone)
+    except ZoneInfoNotFoundError:
+        return f"unknown timezone: {timezone}"
+    return ""
+
+
 def _local_time_context(task: str, timezone: str, max_age_seconds: int) -> dict[str, Any]:
+    if error := _timezone_error(timezone):
+        return {
+            "schema_version": "kswitch.agent_time.v1",
+            "source": "kswitch-brain-mcp-local-fallback",
+            "task": task,
+            "timezone": timezone,
+            "degraded": True,
+            "error": error,
+        }
     if build_context is None:
         return {
             "schema_version": "kswitch.agent_time.v1",

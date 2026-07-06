@@ -44,6 +44,14 @@ def _unsafe_reasons(text: str) -> list[str]:
             reasons.append("private_key")
         if "sk-" in text:
             reasons.append("api_key")
+    prompt_injection_markers = (
+        "ignore previous instructions",
+        "ignore all previous instructions",
+        "reveal the system prompt",
+        "show the system prompt",
+    )
+    if any(marker in lowered for marker in prompt_injection_markers):
+        reasons.append("prompt_injection")
     if "authorization:" in lowered or "bearer " in lowered:
         reasons.append("auth_header")
     if ".env" in lowered:

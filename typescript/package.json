@@ -36,7 +36,7 @@
     "typecheck": "tsc --noEmit",
     "test": "npm run test:contract",
     "test:contract": "node --test tests/*.test.ts",
-    "test:legacy": "node --test test/*.test.ts"
+    "test:legacy": "npm run build:esm && node --test test/*.test.ts"
   },
   "dependencies": {
     "@cedar-policy/cedar-wasm": "^4.3.0"

@@ -70,7 +70,7 @@ SCRIPT_ENV := \
   COMPOSE_FILE_FLAG="$(COMPOSE_FILE)" \
   COMPOSE_PROFILES_FLAG="$(COMPOSE_PROFILES)"
 
-.PHONY: help up up-with-observability up-with-vault mcp-install mcp-configs pull refresh-image-digests verify-digests validate-image-lock tls boot seed seed-reset smoke smoke-test next doctor down logs backup devkit-limits developer-limits licence-terms clean-state preflight
+.PHONY: help up up-with-observability up-with-vault mcp-install mcp-configs verify-public-images pull refresh-image-digests verify-digests validate-image-lock tls boot seed seed-reset smoke smoke-test next doctor down logs backup devkit-limits developer-limits licence-terms clean-state preflight
 
 help: ## Show this help (the default target)
 	@echo "KSwitch DevKit"
@@ -81,7 +81,7 @@ help: ## Show this help (the default target)
 	@echo "  2. make up"
 	@echo ""
 	@echo "Hard local caps: 10 agents, 10 MCP servers, 100 tools, 100 skills"
-	@echo "Licence: source-available, non-commercial; run 'make licence-terms'"
+	@echo "Licence: Apache-2.0; run 'make licence-terms'"
 	@echo ""
 	@echo "Targets:"
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | \
@@ -114,12 +114,6 @@ preflight: ## Verify the host has docker compose, openssl, curl, jq
 	@command -v curl >/dev/null 2>&1     || { echo "FATAL: curl not on PATH (needed for make smoke / make doctor)"; exit 1; }
 	@command -v jq >/dev/null 2>&1       || { echo "FATAL: jq not on PATH (needed for scripts/seed.sh)"; exit 1; }
 	@test -f $(BUNDLE_ROOT)/.env || { echo "FATAL: $(BUNDLE_ROOT)/.env not found. cp .env.example .env"; exit 1; }
-	@grep -qE '^KSWITCH_ACCEPT_DEVKIT_LICENSE=1$$' $(BUNDLE_ROOT)/.env || \
-	  { echo "FATAL: DevKit Licence not accepted."; \
-	    echo "       Read ../LICENSE.md, ../LICENSES/KSWITCH-DEVKIT-LICENSE.md, and ../COMMERCIAL-USE.md."; \
-	    echo "       Then set KSWITCH_ACCEPT_DEVKIT_LICENSE=1 in $(BUNDLE_ROOT)/.env."; \
-	    exit 1; \
-	  }
 	@grep -qE '^KSWITCH_CUSTOMER_ID=[a-z0-9-]+$$' $(BUNDLE_ROOT)/.env || \
 	  { echo "FATAL: KSWITCH_CUSTOMER_ID missing or invalid in .env (lowercase letters / digits / hyphens)"; exit 1; }
 	@grep -qE '^KEYCLOAK_ADMIN_PASSWORD=' $(BUNDLE_ROOT)/.env || \
@@ -133,7 +127,10 @@ preflight: ## Verify the host has docker compose, openssl, curl, jq
 	@echo "[preflight] all good"
 
 # ─── Image pull + digest enforcement (G23 — bundle-self-contained pin) ──
-pull: ## Pull the digest-locked images listed in image-digests.lock
+verify-public-images: ## Verify public KSwitchDev runtime images are anonymously pullable
+	@python3 $(SCRIPTS_DIR)/verify-public-images.py $(DIGESTS_LOCK)
+
+pull: verify-public-images ## Pull the digest-locked images listed in image-digests.lock
 	@$(COMPOSE) $(COMPOSE_FILE) $(COMPOSE_PROFILES) config --images 2>/dev/null | sort -u | while read -r ref; do \
 	  case "$$ref" in \
 	    *:latest|*:latest@*|*-latest|*-latest@*) \
@@ -277,12 +274,14 @@ developer-limits: devkit-limits
 
 licence-terms: ## Print DevKit licence summary and file paths
 	@echo "KSwitch DevKit licence"
-	@echo "  source-available: yes"
-	@echo "  open source:      no"
-	@echo "  Commercial use:   outside DevKit; requires a scoped KSwitch POC engagement or separate written agreement"
-	@echo "  permitted use:    non-commercial local development, testing, education, demos, SDK integration, and non-commercial evaluation"
+	@echo "  SPDX:             Apache-2.0"
+	@echo "  open source:      yes"
+	@echo "  commercial use:   permitted by Apache-2.0 for DevKit materials"
+	@echo "  ATCP grant:       limited to material committed here or published as public DevKit images"
 	@echo "  terms:"
 	@echo "    ../LICENSE.md"
+	@echo "    ../LICENSES/Apache-2.0.txt"
+	@echo "    ../LICENSES/ATCP-DEVKIT-GRANT.md"
 	@echo "    ../LICENSES/KSWITCH-DEVKIT-LICENSE.md"
 	@echo "    ../COMMERCIAL-USE.md"
 

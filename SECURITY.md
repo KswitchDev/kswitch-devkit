@@ -11,7 +11,6 @@ details.
 KSwitch accepts security reports for the current public DevKit repository and
 published SDK packages.
 
-DevKit is local, non-commercial, non-production software. It does not
-include a support SLA, incident-response SLA, uptime commitment, or production
+DevKit is Apache-2.0 open-source software. It does not include a support SLA,
+incident-response SLA, uptime commitment, hosted-service access, or production
 security assurance unless separately agreed in writing.
-

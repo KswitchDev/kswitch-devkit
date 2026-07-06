@@ -3,9 +3,10 @@
 
 This is intentionally static and dependency-free so CI can run it before any
 SDK package install. It catches the failures that matter most for EP-227:
-missing legal files, missing DevKit assent, stale pre-DevKit terms, SDK licence
-drift, and copy that could imply the restricted runtime is open source or
-commercially usable.
+missing legal files, stale pre-DevKit terms, SDK licence drift, missing ATCP
+grant text, and copy that could imply the public DevKit repository grants
+private ATCP source, hosted-service, trademark, support, SLA, or
+enterprise-only feature rights.
 """
 from __future__ import annotations
 
@@ -30,14 +31,17 @@ REQUIRED_FILES = [
     "THIRD-PARTY-NOTICES.md",
     "RELEASE-LEGAL-CHECKLIST.md",
     "LICENSES/Apache-2.0.txt",
+    "LICENSES/ATCP-DEVKIT-GRANT.md",
     "LICENSES/KSWITCH-DEVKIT-LICENSE.md",
+    "devkit/scripts/verify-public-images.py",
     "reports/ep227/WEBSITE-HANDOFF.md",
 ]
 
 TEXT_CHECKS = {
     "LICENSE.md": [
-        "DevKit is not open source",
-        "POC engagement",
+        "Apache License, Version 2.0",
+        "ATCP-Derived DevKit Feature Grant",
+        "private ATCP source",
         "python/",
         "typescript/",
         "go/",
@@ -45,61 +49,71 @@ TEXT_CHECKS = {
         "devkit/",
     ],
     "COMMERCIAL-USE.md": [
-        "POC / Commercial Engagement Required",
-        "internal business operations",
-        "revenue-generating use",
-        "DevKit itself is not licensed for commercial use",
+        "Apache-2.0 permits commercial use",
+        "ATCP-derived DevKit feature grant",
+        "not packaged, supported, or represented as a production trust control plane",
+        "SaaS or as an on-prem deployment",
+        "private ATCP source",
+        "hosted KSwitch services",
+    ],
+    "LICENSES/ATCP-DEVKIT-GRANT.md": [
+        "KSwitch ATCP remains the private source of truth",
+        "Apache License, Version 2.0",
+        "public DevKit runtime images",
+        "private ATCP source",
     ],
     "LICENSES/KSWITCH-DEVKIT-LICENSE.md": [
-        "source-available, non-commercial",
-        "It is not an open-source",
-        "production deployment",
-        "internal business operations",
-        "customer-facing use",
-        "managed-service use",
-        "revenue-generating use",
-        "Agents | 10",
-        "MCP servers | 10",
-        "Tools | 100",
-        "Skills | 100",
-        "POC engagement",
+        "Apache License, Version 2.0",
+        "historical DevKit licence path",
+        "ATCP-derived DevKit feature grant",
+        "public DevKit runtime images",
     ],
     "README.md": [
-        "source-available",
-        "not open source",
-        "POC engagement",
-        "KSWITCH_ACCEPT_DEVKIT_LICENSE=1",
+        "Apache-2.0",
+        "open source",
+        "ATCP-derived",
+        "private ATCP source",
+        "production trust control plane",
+        "SaaS or as an on-prem deployment",
+        "no GitHub or GHCR login is required",
     ],
     "devkit/README.md": [
-        "source-available, non-commercial",
-        "not open source",
-        "KSWITCH_ACCEPT_DEVKIT_LICENSE=1",
+        "Apache-2.0",
+        "ATCP-derived",
+        "private ATCP source",
+        "production trust control plane",
+        "SaaS or as an on-prem deployment",
+        "no GitHub or GHCR login is required",
     ],
     "devkit/.env.example": [
-        "KSWITCH_ACCEPT_DEVKIT_LICENSE=",
-        "not open source",
-        "POC engagement",
+        "licensed under Apache-2.0",
+        "ATCP-derived",
+        "LICENSES/ATCP-DEVKIT-GRANT.md",
     ],
     "devkit/Makefile": [
-        "KSWITCH_ACCEPT_DEVKIT_LICENSE=1",
+        "Apache-2.0",
         "licence-terms",
-        "POC engagement",
+        "ATCP grant",
     ],
     "reports/ep227/WEBSITE-HANDOFF.md": [
-        "source-available",
-        "not open source",
-        "KSWITCH_ACCEPT_DEVKIT_LICENSE=1",
+        "Apache-2.0 open source",
+        "ATCP-derived",
+        "private ATCP source",
         "https://kswitch.io/pages/devkit.html",
-        "POC engagement",
     ],
 }
 
 OLD_EDITION = "Developer" + " Edition"
 STALE_TERMS = [
     "KSWITCH_ACCEPT_" + "DEVELOPER_EDITION_LICENSE",
+    "KSWITCH_ACCEPT_DEVKIT_LICENSE",
     "LICENSES/KSWITCH-" + "DEVELOPER-EDITION-LICENSE.md",
     "KSwitch " + OLD_EDITION,
     OLD_EDITION + " Licence",
+    "source-available, non-commercial",
+    "not open source",
+    "POC engagement",
+    "DevKit itself is not licensed for commercial use",
 ]
 
 
@@ -178,17 +192,15 @@ def assert_no_confusing_runtime_claims() -> None:
         "docs/free-for-life-positioning.md",
         "devkit/.env.example",
     ]
-    open_source_runtime = re.compile(
-        r"DevKit\s+(?:is|as|licensed as)\s+open source",
+    stale_restricted_runtime = re.compile(
+        r"DevKit[^.\n]{0,160}(?:source-available|not open source|non-commercial only|"
+        r"commercial use (?:is )?outside|POC engagement)",
         re.IGNORECASE,
     )
-    commercial_runtime = re.compile(r"DevKit[^.\n]{0,120}commercial use allowed", re.IGNORECASE)
     for path in checked:
         text = read(path)
-        if open_source_runtime.search(text):
-            fail(f"{path} appears to call DevKit open source")
-        if commercial_runtime.search(text):
-            fail(f"{path} appears to allow commercial DevKit use")
+        if stale_restricted_runtime.search(text):
+            fail(f"{path} appears to carry stale restricted-licence DevKit copy")
 
 
 def assert_devkit_runtime_posture() -> None:
@@ -264,6 +276,8 @@ def assert_devkit_runtime_posture() -> None:
     required_makefile = [
         "COMPOSE_PROJECT_NAME ?= kswitch-devkit-",
         "COMPOSE_PROJECT_NAME=$(COMPOSE_PROJECT_NAME) docker compose",
+        "verify-public-images",
+        "verify-public-images.py",
         "refresh-image-digests",
         "verify-digests",
         'docker pull "$$locked"',

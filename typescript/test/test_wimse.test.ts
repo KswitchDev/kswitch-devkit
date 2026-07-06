@@ -30,7 +30,7 @@ import {
   MAX_CHAIN_DEPTH,
   MAX_ASSERTION_TTL_SECONDS,
   MAX_CHAIN_HEADER_BYTES,
-} from "../src/wimse.js";
+} from "../dist/esm/wimse.js";
 import type { SVIDBundle } from "../src/spire.js";
 
 // ── Test key pair (EC P-256) ─────────────────────────────────────────────────

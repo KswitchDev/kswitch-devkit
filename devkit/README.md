@@ -1,15 +1,18 @@
 # KSwitch DevKit
 
-KSwitch DevKit is the source-available, non-commercial local stack
-for developers who want to build against the SDKs without needing a commercial
-KSwitch deployment.
+KSwitch DevKit is the Apache-2.0 local stack for developers who want to build
+against the SDKs, get a flavour of governed agent control, or run a small
+prototype without standing up the full enterprise KSwitch platform.
 
 Current DevKit runtime image: `ghcr.io/kswitchdev/kswitch:v1.39-pg`.
+The public runtime images must be anonymously pullable; no GitHub or GHCR
+login is required for `make up`.
 
-It is not open source. Commercial evaluation and commercial, production,
-customer-facing, internal business, managed-service, hosted, resale, or
-revenue-generating use are outside DevKit and require a scoped KSwitch POC
-engagement or separate written agreement before use.
+KSwitch grants this repository an Apache-2.0 licence to the ATCP-derived
+features and materials it uses, limited to what is committed here or published
+as public DevKit runtime images. The grant does not include private ATCP source,
+hosted KSwitch services, enterprise-only features, trademarks, support, or
+service-level commitments.
 
 It should be meaningful enough to exercise key product flows locally:
 
@@ -38,9 +41,14 @@ It should not dilute the enterprise product:
 ```sh
 cd devkit
 cp .env.example .env
-# Set KEYCLOAK_ADMIN_PASSWORD and KSWITCH_ACCEPT_DEVKIT_LICENSE=1.
+# Set KEYCLOAK_ADMIN_PASSWORD to a strong local password.
 make up
 ```
+
+If `make up` reports that a `ghcr.io/kswitchdev/*` image is not publicly
+pullable, that is a KSwitch release issue rather than an end-user credential
+issue. Do not paste personal GitHub or GHCR tokens into public issues or local
+quick-start commands.
 
 `make up` starts:
 
@@ -71,15 +79,19 @@ controls for traffic routed through them; they are not host-level egress
 containment and they do not prevent direct MCP bypass without managed runtime
 controls.
 
+Do not treat DevKit as the production trust control plane for business-critical
+or regulated workloads. For production workloads, KSwitch can provide the full
+platform as SaaS or as an on-prem deployment with the production controls,
+support model, and operating posture that DevKit intentionally omits.
+
 ## Entitlement Model
 
-The public developer path does not use the pilot renewal flow and does not ship
-a customer licence file.
+The public developer path is Apache-2.0. It does not use the pilot renewal flow
+and does not ship a customer licence file.
 
 DevKit uses a local entitlement overlay:
 
 - No licence file required for DevKit.
-- The DevKit Licence must be accepted explicitly before `make up`.
 - The overlay returns a fixed local entitlement for the DevKit compose path.
 - Hard caps are enforced locally by the existing server-side cap decorators.
 - Enterprise-only features remain unavailable.
@@ -96,6 +108,8 @@ Hard local caps:
 See:
 
 - [`../LICENSE.md`](../LICENSE.md)
+- [`../LICENSES/Apache-2.0.txt`](../LICENSES/Apache-2.0.txt)
+- [`../LICENSES/ATCP-DEVKIT-GRANT.md`](../LICENSES/ATCP-DEVKIT-GRANT.md)
 - [`../LICENSES/KSWITCH-DEVKIT-LICENSE.md`](../LICENSES/KSWITCH-DEVKIT-LICENSE.md)
 - [`../COMMERCIAL-USE.md`](../COMMERCIAL-USE.md)
 

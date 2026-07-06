@@ -1,30 +1,42 @@
-# Free Forever Developer Positioning
+# Apache-2.0 DevKit Positioning
 
-KSwitch DevKit should be generous enough that developers can build,
-test, and demo real governed agent flows without speaking to sales.
+KSwitch DevKit should be generous enough that developers can build, test, and
+demo real governed agent flows without speaking to sales.
 
-It should also be bounded enough that enterprise buyers still need the commercial
-platform for production.
+It should also be bounded enough that users understand the public Apache-2.0
+repository is not the full private ATCP product and does not include hosted
+service commitments.
 
 ## Public Promise
 
 Suggested wording:
 
-> KSwitch DevKit is source-available for permitted non-commercial
-> local development, demos, SDK integration, education, and non-commercial
-> evaluation.
+> KSwitch DevKit is Apache-2.0 open source. It includes SDKs, MCP tooling, a
+> local control-plane runtime, policy examples, workload-identity examples, and
+> public DevKit runtime images for local development and integration.
 
-Avoid calling it production-ready. Avoid calling local proxy routing hard desktop
-containment. Avoid promising support, uptime, managed deployment, cloud
-templates, or regulated-workload enforcement in the free repo. Avoid calling it
-open source; the DevKit runtime/devkit is source-available under
-non-commercial terms.
+> DevKit is designed to start the conversation and give teams a practical
+> flavour of governed agent control. It is not the production trust control
+> plane for business-critical or regulated workloads; production should move to
+> the full KSwitch platform as SaaS or on-prem.
+
+Also say:
+
+> KSwitch grants the public DevKit repository an Apache-2.0 licence to the
+> ATCP-derived features and materials it uses. The grant covers only material
+> committed to the DevKit repository or published as public DevKit runtime
+> images; it does not grant private ATCP source, hosted KSwitch services,
+> enterprise-only features, trademarks, support, or service-level commitments.
+
+Avoid calling DevKit production-ready. Avoid calling local proxy routing hard
+desktop containment. Avoid promising support, uptime, managed deployment, cloud
+templates, or regulated-workload enforcement in the public repo.
 
 When describing the gateway or MCP proxy, scope claims to routed/proxied calls.
 The local DevKit does not provide host-level egress containment, managed device
 assurance, or production attestation evidence.
 
-## What Is Free
+## What Is Public
 
 - Language SDKs under Apache-2.0.
 - Local control-plane container image.
@@ -37,13 +49,11 @@ assurance, or production attestation evidence.
 - Audit and kill-switch walkthroughs.
 - Local smoke and doctor checks.
 
-SDK-only package use is separate from DevKit runtime use.
+## What Requires Separate KSwitch Engagement
 
-## What Moves To A POC Engagement
-
-- Commercial evaluation, production deployment rights, and any company,
-  customer, internal business, managed-service, hosted, resale, or
-  revenue-generating usage.
+- Production workloads and regulated trust-control-plane operation.
+- SaaS or on-prem delivery of the full KSwitch platform.
+- Hosted KSwitch or managed enterprise deployment.
 - Enterprise support and SLA.
 - Cloud/Kubernetes deployment packages.
 - HA, backup/restore, multi-region, and fleet operations.
@@ -57,9 +67,9 @@ SDK-only package use is separate from DevKit runtime use.
 
 ## Recommended Limits
 
-Use hard caps rather than expiry:
+Use hard local caps to keep DevKit small and understandable:
 
-| Resource | Free DevKit |
+| Resource | Public DevKit |
 | --- | ---: |
 | Tenants | 1 local tenant |
 | Agents | 10 |
@@ -68,6 +78,5 @@ Use hard caps rather than expiry:
 | Skills | 100 |
 | Deployment target | Local/laptop only |
 
-That gives developers enough room to feel the product, while preventing DevKit
-from becoming an undeclared production tier. The next step after DevKit should
-be a scoped KSwitch POC engagement.
+The next step after DevKit can be a KSwitch engagement for hosted services,
+managed deployment, support, or enterprise feature packs.

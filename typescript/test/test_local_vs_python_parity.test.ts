@@ -31,10 +31,10 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 
-import { LocalPDPEvaluator } from "../src/local_pdp/evaluator.js";
-import { LocalRevocationCache, _setRevocationCache } from "../src/revocation/cache.js";
-import { LocalBundleCache, _setBundleCache } from "../src/bundle/local_cache.js";
-import { LocalContextCache, _setContextCache } from "../src/context/local_cache.js";
+import { LocalPDPEvaluator } from "../dist/esm/local_pdp/evaluator.js";
+import { LocalRevocationCache, _setRevocationCache } from "../dist/esm/revocation/cache.js";
+import { LocalBundleCache, _setBundleCache } from "../dist/esm/bundle/local_cache.js";
+import { LocalContextCache, _setContextCache } from "../dist/esm/context/local_cache.js";
 import type { LocalDecision } from "../src/local_pdp/types.js";
 import * as fs from "node:fs";
 import * as path from "node:path";

@@ -1,50 +1,50 @@
-# KSwitch DevKit Licence Map
+# KSwitch DevKit Licence
 
-This repository is mixed-licence. Do not assume that the licence for one
-directory applies to the whole repository.
+KSwitch DevKit is licensed under the Apache License, Version 2.0.
 
-## Apache-2.0 SDK And Client Surfaces
+The canonical Apache-2.0 text is in
+[`LICENSES/Apache-2.0.txt`](LICENSES/Apache-2.0.txt).
 
-The following paths are licensed under the Apache License, Version 2.0, unless a
-file in that path says otherwise:
+## Scope
+
+Unless a file says otherwise, the Apache-2.0 licence applies to the source,
+configuration, documentation, examples, tests, scripts, SDKs, MCP packages,
+local DevKit runtime composition, policy samples, and release artefacts in this
+repository, including:
 
 - `python/`
 - `typescript/`
 - `go/`
 - `mcp-server/`
-- SDK-only examples and documentation that do not require the local DevKit
-  runtime
-
-The canonical Apache-2.0 notice is in
-[`LICENSES/Apache-2.0.txt`](LICENSES/Apache-2.0.txt).
-
-## KSwitch DevKit Surfaces
-
-The following paths are source-available under the KSwitch DevKit
-Licence:
-
 - `devkit/`
-- DevKit compose files, runtime configuration, seed material,
-  entitlement overlays, local lifecycle scripts, dashboards, policy bundles, and
-  generated DevKit release artefacts
-- DevKit documentation and examples that require the local runtime
+- `docs/`
+- `.github/`
+- `reports/`
 
-The KSwitch DevKit Licence is in
-[`LICENSES/KSWITCH-DEVKIT-LICENSE.md`](LICENSES/KSWITCH-DEVKIT-LICENSE.md).
+The public DevKit runtime images published under `ghcr.io/kswitchdev/*` are
+DevKit artefacts for this repository. They must remain publicly pullable and are
+published only for the Apache-2.0 DevKit lane.
 
-DevKit is not open source. It is free only for permitted
-non-commercial local development, testing, education, demos, SDK integration,
-and non-commercial evaluation. Commercial evaluation and commercial,
-production, customer-facing, internal business, managed-service, hosted,
-resale, or revenue-generating use are outside DevKit and require a scoped
-KSwitch POC engagement or separate written agreement before use. See
-[`COMMERCIAL-USE.md`](COMMERCIAL-USE.md).
+## ATCP-Derived DevKit Feature Grant
+
+Some DevKit materials are derived from the private KSwitch ATCP product source
+of truth. KSwitch grants the public DevKit repository an Apache-2.0 licence to
+the ATCP-derived features and materials that are actually committed to this
+repository or published as public DevKit runtime images for this repository.
+
+That grant is documented in
+[`LICENSES/ATCP-DEVKIT-GRANT.md`](LICENSES/ATCP-DEVKIT-GRANT.md).
+
+The grant does not include private ATCP source that is not present in this
+repository, hosted KSwitch services, enterprise-only features, commercial
+support, service-level commitments, customer data, private deployment material,
+or any right to use KSwitch trademarks except as described in `TRADEMARKS.md`.
 
 ## Trademarks
 
 KSwitch names, logos, marks, product names, screenshots, badges, and trade dress
-are not licensed except for nominative use needed to identify the origin of this
-software. See [`TRADEMARKS.md`](TRADEMARKS.md).
+are not licensed by Apache-2.0 except for nominative use needed to identify the
+origin of this software. See [`TRADEMARKS.md`](TRADEMARKS.md).
 
 ## Third-Party Material
 

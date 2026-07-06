@@ -28,14 +28,19 @@ With this repo you can:
 - Learn production-shaped auth concepts locally before wiring an enterprise
   deployment.
 
-The DevKit path is source-available for permitted local,
-non-commercial development, education, demos, SDK integration, and bounded
-non-commercial evaluation. It has no scheduled expiry for the applicable release
-version, but it is not open source and it is not licensed for commercial,
-production, customer-facing, internal business, managed-service, hosted, resale,
-or revenue-generating use.
+DevKit is open source under Apache-2.0. It is built to start the conversation,
+give developers and small teams a real flavour of governed agent control, and
+make SDK/MCP integration concrete before a platform rollout. KSwitch grants
+this repository an Apache-2.0 licence to the ATCP-derived features and
+materials it uses, limited to the source, configuration, examples, runtime
+composition, policy samples, scripts, generated artefacts, and public DevKit
+runtime images shipped for this repository. The grant does not include private
+ATCP source, hosted KSwitch services, enterprise-only features, trademarks,
+support, or service-level commitments.
 
 Current DevKit runtime image: `ghcr.io/kswitchdev/kswitch:v1.39-pg`.
+The public runtime images must be anonymously pullable; no GitHub or GHCR
+login is required for `make up`.
 
 ## Quick Start
 
@@ -53,10 +58,13 @@ Start the local DevKit stack:
 cd devkit
 cp .env.example .env
 # Set KEYCLOAK_ADMIN_PASSWORD in .env to a strong local password.
-# Read the DevKit Licence and set:
-# KSWITCH_ACCEPT_DEVKIT_LICENSE=1
 make up
 ```
+
+If `make up` reports that a `ghcr.io/kswitchdev/*` image is not publicly
+pullable, that is a KSwitch release issue rather than an end-user credential
+issue. Do not paste personal GitHub or GHCR tokens into public issues or local
+quick-start commands.
 
 Then open:
 
@@ -122,10 +130,10 @@ environments that cannot issue workload-bound tokens yet.
 Read more in [docs/auth-model.md](docs/auth-model.md) and
 [docs/governed-invocation.md](docs/governed-invocation.md).
 
-## Free DevKit Boundary
+## Apache-2.0 DevKit Boundary
 
-DevKit is meant for real local testing while keeping the free path
-bounded. It is source-available, non-commercial, local-only software. Official
+DevKit is meant for real local testing while keeping the public Apache-2.0 path
+bounded to the features that are actually shipped in this repository. Official
 unmodified artefacts enforce these local caps:
 
 | Resource | Cap |
@@ -146,23 +154,28 @@ What is included:
 
 What is not included:
 
-- Production deployment rights.
-- Commercial, customer-facing, managed-service, hosted, resale,
-  revenue-generating, or internal business-operation use.
-- Commercial support, SLA, cloud deployment packages, HA, SIEM, fleet
+- Private ATCP source or private ATCP release history.
+- Hosted KSwitch services or cloud control-plane operation.
+- Enterprise-only feature packs, managed compliance reporting, commercial
+  support, SLA, cloud deployment packages, HA, SIEM, fleet
   operations, desktop hard-containment, or enterprise enforcement add-ons.
-- Rights to bypass, disable, or remove DevKit caps.
+- KSwitch trademark rights beyond nominative use and `TRADEMARKS.md`.
+- Warranties, indemnities, support, service levels, or production fitness
+  claims beyond Apache-2.0.
 
 DevKit evidence is local developer evidence, not production attestation. The
 local gateway and MCP proxy demonstrate controls for traffic routed through
 them; they do not provide host-level egress containment or prevent direct MCP
 client bypass without managed runtime controls.
 
-DevKit is not open source. Commercial evaluation and commercial, production,
-customer-facing, internal business, managed-service, hosted, resale, or
-revenue-generating use are outside DevKit and require a scoped KSwitch POC
-engagement or separate written agreement before use. See [LICENSE.md](LICENSE.md),
-[LICENSES/KSWITCH-DEVKIT-LICENSE.md](LICENSES/KSWITCH-DEVKIT-LICENSE.md), and
+Do not treat DevKit as the production trust control plane for business-critical
+or regulated workloads. For production workloads, KSwitch can provide the full
+platform as SaaS or as an on-prem deployment with the production controls,
+support model, and operating posture that DevKit intentionally omits.
+
+See [LICENSE.md](LICENSE.md),
+[LICENSES/Apache-2.0.txt](LICENSES/Apache-2.0.txt),
+[LICENSES/ATCP-DEVKIT-GRANT.md](LICENSES/ATCP-DEVKIT-GRANT.md), and
 [COMMERCIAL-USE.md](COMMERCIAL-USE.md).
 
 ## Repository Map

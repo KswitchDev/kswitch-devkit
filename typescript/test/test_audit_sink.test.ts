@@ -14,8 +14,8 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import * as os from "node:os";
 
-import { AuditEmitter, buildAuditEvent } from "../src/audit/emitter.js";
-import { AuditSender } from "../src/audit/sender.js";
+import { AuditEmitter, buildAuditEvent } from "../dist/esm/audit/emitter.js";
+import { AuditSender } from "../dist/esm/audit/sender.js";
 
 const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "kswitch-audit-test-"));
 

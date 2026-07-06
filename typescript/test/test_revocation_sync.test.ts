@@ -14,8 +14,8 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import * as os from "node:os";
 
-import { LocalRevocationCache } from "../src/revocation/cache.js";
-import { RevocationSyncWorker } from "../src/revocation/sync.js";
+import { LocalRevocationCache } from "../dist/esm/revocation/cache.js";
+import { RevocationSyncWorker } from "../dist/esm/revocation/sync.js";
 
 const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "kswitch-rev-test-"));
 

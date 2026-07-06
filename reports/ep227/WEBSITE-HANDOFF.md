@@ -1,23 +1,20 @@
-# KSwitch.io Website Handoff - DevKit Terms
+# KSwitch.io Website Handoff - Apache-2.0 DevKit
 
-Date: 2026-06-26
+Date: 2026-07-06
 
 Source repo: `KswitchDev/kswitch-devkit`
 
-Draft PR: see the pushed DevKit legal-boundary PR for the final head SHA.
-
 ## What Changed In The DevKit Repo
 
-- Added top-level mixed-licence map: `LICENSE.md`.
-- Added DevKit non-commercial terms:
-  `LICENSES/KSWITCH-DEVKIT-LICENSE.md`.
-- Added commercial-use, trademark, privacy, security, contribution,
-  dependency-licence, third-party notice, and release legal checklist files.
-- Added explicit DevKit assent gate:
-  `KSWITCH_ACCEPT_DEVKIT_LICENSE=1`.
-- Added CI legal-boundary validation:
-  `scripts/validate_legal_boundary.py`.
-- Aligned Python SDK metadata from MIT to Apache-2.0.
+- DevKit is now Apache-2.0 open source across SDKs, MCP tooling, local runtime
+  composition, examples, docs, scripts, tests, and public runtime artefacts.
+- Added ATCP-derived DevKit feature grant:
+  `LICENSES/ATCP-DEVKIT-GRANT.md`.
+- Kept the historical licence URL
+  `LICENSES/KSWITCH-DEVKIT-LICENSE.md`, now pointing to Apache-2.0 and the
+  ATCP-derived grant.
+- Removed the old licence assent gate from quick start.
+- Added anonymous GHCR image verification for `ghcr.io/kswitchdev/*`.
 
 ## Website Routes To Add Or Fix
 
@@ -35,9 +32,11 @@ Add this near the top of the DevKit page:
 
 ```html
 <div class="endpoint-card">
-  <h4><span class="method-badge method-patch">LICENCE</span> Source-available, non-commercial</h4>
-  <p>KSwitch DevKit is source-available for permitted non-commercial local development, testing, education, demos, SDK integration, and non-commercial evaluation. It is not open source. Commercial evaluation and commercial, production, customer-facing, internal business, managed-service, hosted, resale, or revenue-generating use are outside DevKit and require a scoped KSwitch POC engagement or separate written agreement before use.</p>
-  <p>See the DevKit Licence in the <a href="https://github.com/KswitchDev/kswitch-devkit/blob/main/LICENSES/KSWITCH-DEVKIT-LICENSE.md">DevKit repo</a> and the commercial-use summary in <a href="https://github.com/KswitchDev/kswitch-devkit/blob/main/COMMERCIAL-USE.md">COMMERCIAL-USE.md</a>.</p>
+  <h4><span class="method-badge method-patch">LICENCE</span> Apache-2.0 open source</h4>
+  <p>KSwitch DevKit is Apache-2.0 open source. It includes SDKs, MCP tooling, a local control-plane runtime, policy examples, workload-identity examples, and public DevKit runtime images for local development and integration.</p>
+  <p>DevKit is designed to start the conversation and give teams a practical flavour of governed agent control. It is not the production trust control plane for business-critical or regulated workloads; production should move to the full KSwitch platform as SaaS or on-prem.</p>
+  <p>KSwitch grants the public DevKit repository an Apache-2.0 licence to the ATCP-derived features and materials it uses. The grant covers only material committed to the DevKit repository or published as public DevKit runtime images; it does not grant private ATCP source, hosted KSwitch services, enterprise-only features, trademarks, support, or service-level commitments.</p>
+  <p>See <a href="https://github.com/KswitchDev/kswitch-devkit/blob/main/LICENSE.md">LICENSE.md</a>, <a href="https://github.com/KswitchDev/kswitch-devkit/blob/main/LICENSES/Apache-2.0.txt">Apache-2.0</a>, and the <a href="https://github.com/KswitchDev/kswitch-devkit/blob/main/LICENSES/ATCP-DEVKIT-GRANT.md">ATCP-derived DevKit feature grant</a>.</p>
 </div>
 ```
 
@@ -49,21 +48,19 @@ cd kswitch-devkit/devkit
 cp .env.example .env
 
 # Set KEYCLOAK_ADMIN_PASSWORD in .env to a strong local password.
-# Read the DevKit Licence and set:
-# KSWITCH_ACCEPT_DEVKIT_LICENSE=1
 make up</pre>
 ```
 
 Update the "DevKit Boundary" intro:
 
 ```html
-<p>DevKit is useful on purpose, but it is source-available, non-commercial, and local-only. It is not open source and it is not licensed for commercial, production, customer-facing, internal business, managed-service, hosted, resale, or revenue-generating use. The official unmodified artefacts enforce these caps:</p>
+<p>DevKit is Apache-2.0 open source and useful on purpose, while staying bounded to the material shipped in the public DevKit repository and public runtime images. It is not the production trust control plane for business-critical or regulated workloads and does not grant private ATCP source, hosted KSwitch services, enterprise-only features, trademarks, support, service levels, or production fitness claims.</p>
 ```
 
 Update the boundary close:
 
 ```html
-<p>Production deployment rights, commercial evaluation, commercial use, cloud packages, HA, SIEM integration, fleet operations, enterprise SSO packaging, support, and enterprise enforcement add-ons sit outside DevKit. Move from DevKit into a scoped KSwitch POC engagement before using KSwitch for company, customer, internal business, managed-service, hosted, resale, or revenue-generating purposes.</p>
+<p>For production workloads, move to the full KSwitch platform delivered as SaaS or on-prem. Hosted KSwitch, managed enterprise deployment, support, service-level commitments, commercial policy packs, managed compliance reporting, fleet operations, SIEM packages, hard desktop containment, HA, and multi-region deployment require a separate KSwitch engagement.</p>
 ```
 
 ## Pricing Page Copy
@@ -71,13 +68,13 @@ Update the boundary close:
 DevKit card:
 
 ```html
-<p class="text-muted text-small">Source-available for permitted non-commercial local development only</p>
+<p class="text-muted text-small">Apache-2.0 open-source DevKit for local development and integration</p>
 ```
 
 FAQ:
 
 ```html
-<p class="text-muted text-small">DevKit is source-available under the KSwitch DevKit Licence for permitted non-commercial local development, testing, education, demos, SDK integration, and non-commercial evaluation. It is not open source. Commercial evaluation and commercial, production, customer-facing, internal business, managed-service, hosted, resale, or revenue-generating use are outside DevKit and require a scoped KSwitch POC engagement or separate written agreement before use.</p>
+<p class="text-muted text-small">KSwitch DevKit is Apache-2.0 open source. KSwitch grants the public DevKit repository an Apache-2.0 licence to the ATCP-derived features and materials it uses, limited to material committed to the DevKit repository or published as public DevKit runtime images. The grant does not include private ATCP source, hosted KSwitch services, enterprise-only features, trademarks, support, or service-level commitments.</p>
 ```
 
 ## Legal Links To Expose
@@ -85,7 +82,8 @@ FAQ:
 Add footer or page links to:
 
 - `https://github.com/KswitchDev/kswitch-devkit/blob/main/LICENSE.md`
-- `https://github.com/KswitchDev/kswitch-devkit/blob/main/LICENSES/KSWITCH-DEVKIT-LICENSE.md`
+- `https://github.com/KswitchDev/kswitch-devkit/blob/main/LICENSES/Apache-2.0.txt`
+- `https://github.com/KswitchDev/kswitch-devkit/blob/main/LICENSES/ATCP-DEVKIT-GRANT.md`
 - `https://github.com/KswitchDev/kswitch-devkit/blob/main/COMMERCIAL-USE.md`
 - `https://github.com/KswitchDev/kswitch-devkit/blob/main/TRADEMARKS.md`
 - `https://github.com/KswitchDev/kswitch-devkit/blob/main/PRIVACY.md`
@@ -96,9 +94,9 @@ Add footer or page links to:
 After updating `.io`, verify:
 
 ```sh
-curl -fsSL https://kswitch.io/pages/devkit.html | grep -i "source-available"
-curl -fsSL https://kswitch.io/pages/devkit.html | grep -i "not open source"
-curl -fsSL https://kswitch.io/pages/devkit.html | grep -i "POC engagement"
+curl -fsSL https://kswitch.io/pages/devkit.html | grep -i "Apache-2.0"
+curl -fsSL https://kswitch.io/pages/devkit.html | grep -i "ATCP-derived"
+curl -fsSL https://kswitch.io/pages/devkit.html | grep -i "private ATCP source"
 curl -fsSL -I https://kswitch.io/pages/developer-edition
 curl -fsSL -I https://hub.kswitch.io/pages/devkit
 ```

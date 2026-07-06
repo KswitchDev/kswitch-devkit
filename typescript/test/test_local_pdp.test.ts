@@ -76,11 +76,11 @@ function makeBundle(overrides: Record<string, unknown> = {}) {
 
 // ── Import modules under test ─────────────────────────────────────────────────
 
-import { LocalPDPEvaluator } from "../src/local_pdp/evaluator.js";
+import { LocalPDPEvaluator } from "../dist/esm/local_pdp/evaluator.js";
 import type { LocalDecisionOutcome, LocalDecision } from "../src/local_pdp/types.js";
-import { LocalRevocationCache, _setRevocationCache } from "../src/revocation/cache.js";
-import { LocalBundleCache, _setBundleCache } from "../src/bundle/local_cache.js";
-import { LocalContextCache, _setContextCache } from "../src/context/local_cache.js";
+import { LocalRevocationCache, _setRevocationCache } from "../dist/esm/revocation/cache.js";
+import { LocalBundleCache, _setBundleCache } from "../dist/esm/bundle/local_cache.js";
+import { LocalContextCache, _setContextCache } from "../dist/esm/context/local_cache.js";
 
 function assertBoundedEp221Evidence(
   d: LocalDecision,
@@ -329,7 +329,7 @@ describe("LocalPDPEvaluator", () => {
   // ── 7. Output policy derivation ───────────────────────────────────────────
 
   it("derives deny_export for credential_risk critical", async () => {
-    const { deriveOutputPolicy } = await import("../src/local_pdp/evaluator.js");
+    const { deriveOutputPolicy } = await import("../dist/esm/local_pdp/evaluator.js");
     const policy = deriveOutputPolicy(
       [{ type: "credential_risk", obligation_type: "credential_risk", level: "critical" }],
       [],
@@ -338,14 +338,14 @@ describe("LocalPDPEvaluator", () => {
   });
 
   it("derives mask_fields for PII data classification", async () => {
-    const { deriveOutputPolicy } = await import("../src/local_pdp/evaluator.js");
+    const { deriveOutputPolicy } = await import("../dist/esm/local_pdp/evaluator.js");
     const policy = deriveOutputPolicy([], ["PII"]);
     assert.equal(policy.mode, "mask_fields");
     assert.deepEqual(policy.masking_classifications, ["PII"]);
   });
 
   it("derives allow_raw when no obligations or sensitive classifications", async () => {
-    const { deriveOutputPolicy } = await import("../src/local_pdp/evaluator.js");
+    const { deriveOutputPolicy } = await import("../dist/esm/local_pdp/evaluator.js");
     const policy = deriveOutputPolicy([], []);
     assert.equal(policy.mode, "allow_raw");
   });

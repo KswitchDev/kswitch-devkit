@@ -47,7 +47,7 @@ Source:
 | `deploy/azure/` | Same. |
 | `deploy/gcp/` | Same. |
 | `deploy/kubernetes/` | Same unless later published as paid/eval material. |
-| `RENEWAL.md` | Time-boxed trial posture conflicts with non-expiring permitted non-commercial use. |
+| `RENEWAL.md` | Time-boxed trial posture conflicts with the Apache-2.0 public DevKit lane. |
 | Customer-specific `licence/licence.jws` | Do not ship customer artefacts or expiring trial claims. |
 | `scripts/licence_info.py` | No licence file exists in DevKit. Use `make devkit-limits`. |
 | Support-contact language | DevKit should route to docs/community channels, not customer support promises. |

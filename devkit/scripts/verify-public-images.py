@@ -33,6 +33,11 @@ ACCEPT_MANIFEST = (
     "application/vnd.docker.distribution.manifest.v2+json"
 )
 KSWITCHDEV_PREFIX = "ghcr.io/kswitchdev/"
+DEFAULT_REQUIRED_PLATFORMS = ("linux/amd64", "linux/arm64")
+INDEX_MEDIA_TYPES = {
+    "application/vnd.oci.image.index.v1+json",
+    "application/vnd.docker.distribution.manifest.list.v2+json",
+}
 USER_AGENT = "kswitch-devkit-public-image-check/1.0"
 
 
@@ -148,20 +153,67 @@ def _anonymous_token(challenge: Mapping[str, str]) -> str:
     return token
 
 
-def verify_image(ref: str) -> None:
+def _normalize_platform(value: str) -> str:
+    parts = value.split("/")
+    if len(parts) < 2 or not parts[0] or not parts[1]:
+        raise VerificationError(f"invalid required platform: {value}")
+    return f"{parts[0]}/{parts[1]}"
+
+
+def _manifest_platforms(ref: str, body: bytes) -> set[str]:
+    try:
+        payload = json.loads(body.decode("utf-8"))
+    except json.JSONDecodeError as exc:
+        raise VerificationError(f"{ref}: manifest response was not JSON") from exc
+
+    media_type = payload.get("mediaType")
+    if media_type not in INDEX_MEDIA_TYPES:
+        raise VerificationError(
+            f"{ref}: expected multi-platform image index, got {media_type or 'unknown media type'}"
+        )
+
+    platforms: set[str] = set()
+    for manifest in payload.get("manifests", []):
+        platform = manifest.get("platform") if isinstance(manifest, dict) else None
+        if not isinstance(platform, dict):
+            continue
+        os_name = platform.get("os")
+        architecture = platform.get("architecture")
+        if not os_name or not architecture or os_name == "unknown" or architecture == "unknown":
+            continue
+        platforms.add(f"{os_name}/{architecture}")
+    return platforms
+
+
+def _verify_required_platforms(ref: str, body: bytes, required_platforms: tuple[str, ...]) -> None:
+    if not required_platforms:
+        return
+    present = _manifest_platforms(ref, body)
+    required = {_normalize_platform(platform) for platform in required_platforms}
+    missing = sorted(required - present)
+    if missing:
+        raise VerificationError(
+            f"{ref}: missing required platform(s): {', '.join(missing)} "
+            f"(present: {', '.join(sorted(present)) or 'none'})"
+        )
+
+
+def verify_image(ref: str, required_platforms: tuple[str, ...] = DEFAULT_REQUIRED_PLATFORMS) -> None:
     image = parse_image_ref(ref)
     manifest_ref = urllib.parse.quote(image.reference, safe=":")
     manifest_url = f"https://{image.registry}/v2/{image.repository}/manifests/{manifest_ref}"
 
-    status, headers, _body = _request(manifest_url)
+    status, headers, body = _request(manifest_url)
     if 200 <= status < 300:
+        _verify_required_platforms(image.original, body, required_platforms)
         return
     if status != 401:
         raise VerificationError(f"{image.original}: manifest request failed with HTTP {status}")
 
     token = _anonymous_token(_parse_bearer_challenge(headers.get("WWW-Authenticate")))
-    status, _headers, _body = _request(manifest_url, token=token)
+    status, _headers, body = _request(manifest_url, token=token)
     if 200 <= status < 300:
+        _verify_required_platforms(image.original, body, required_platforms)
         return
     raise VerificationError(
         f"{image.original}: anonymous manifest pull failed with HTTP {status}"
@@ -170,8 +222,15 @@ def verify_image(ref: str) -> None:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--required-platform",
+        action="append",
+        default=list(DEFAULT_REQUIRED_PLATFORMS),
+        help="Required OS/architecture platform in the public image index. May be repeated.",
+    )
     parser.add_argument("image_lock", type=Path, help="Path to image-digests.lock")
     args = parser.parse_args(argv)
+    required_platforms = tuple(args.required_platform)
 
     failures = []
     try:
@@ -182,7 +241,7 @@ def main(argv: list[str] | None = None) -> int:
 
     for ref in refs:
         try:
-            verify_image(ref)
+            verify_image(ref, required_platforms)
             print(f"[public-images] PASS {ref}")
         except VerificationError as exc:
             failures.append(str(exc))

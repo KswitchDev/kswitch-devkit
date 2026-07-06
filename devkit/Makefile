@@ -145,8 +145,19 @@ pull: verify-public-images ## Pull the digest-locked images listed in image-dige
 	  if [ -z "$$locked" ]; then echo "FATAL: missing digest lock for $$ref"; exit 1; fi; \
 	  case "$$locked" in *@sha256:*) ;; *) echo "FATAL: invalid digest lock for $$ref: $$locked"; exit 1 ;; esac; \
 	  echo "[pull] $$ref <= $$locked"; \
-	  docker pull "$$locked" >/dev/null; \
-	  case "$$ref" in *@sha256:*) ;; *) docker tag "$$locked" "$$ref";; esac; \
+	  if ! docker pull "$$locked" >/dev/null; then \
+	    echo "FATAL: docker pull failed for locked image $$locked"; \
+	    exit 1; \
+	  fi; \
+	  case "$$ref" in \
+	    *@sha256:*) ;; \
+	    *) \
+	      if ! docker tag "$$locked" "$$ref"; then \
+	        echo "FATAL: docker tag failed for $$locked -> $$ref"; \
+	        exit 1; \
+	      fi; \
+	      ;; \
+	  esac; \
 	done
 	@echo "[pull] digest-locked images are present locally"
 
